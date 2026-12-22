@@ -1,85 +1,30 @@
 package com.example.shizukukeymapper;
-
-import android.app.Service;
-import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.PixelFormat;
-import android.graphics.drawable.GradientDrawable;
-import android.os.IBinder;
-import android.view.Gravity;
-import android.view.MotionEvent;
-import android.view.View;
-import android.view.WindowManager;
-import android.widget.TextView;
-
+import android.app.*;import android.content.*;import android.graphics.*;import android.graphics.drawable.GradientDrawable;import android.os.*;import android.view.*;import android.widget.*;
 public class OverlayService extends Service {
-    private WindowManager windowManager;
-    private View cursorView;
-
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-
-        TextView dot = new TextView(this);
-        dot.setText("✛");
-        dot.setTextColor(Color.WHITE);
-        dot.setTextSize(16);
-        dot.setGravity(Gravity.CENTER);
-
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(Color.parseColor("#CC1976D2"));
-        bg.setStroke(2, Color.WHITE);
-        dot.setBackground(bg);
-
-        int size = 120; // ~60dp
-        WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-                size, size,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                PixelFormat.TRANSLUCENT);
-        params.gravity = Gravity.TOP | Gravity.START;
-        params.x = 300;
-        params.y = 600;
-
-        dot.setOnTouchListener(new View.OnTouchListener() {
-            private int initialX, initialY;
-            private float initialTouchX, initialTouchY;
-
-            @Override
-            public boolean onTouch(View v, MotionEvent event) {
-                switch (event.getAction()) {
-                    case MotionEvent.ACTION_DOWN:
-                        initialX = params.x;
-                        initialY = params.y;
-                        initialTouchX = event.getRawX();
-                        initialTouchY = event.getRawY();
-                        return true;
-                    case MotionEvent.ACTION_MOVE:
-                        params.x = initialX + (int) (event.getRawX() - initialTouchX);
-                        params.y = initialY + (int) (event.getRawY() - initialTouchY);
-                        windowManager.updateViewLayout(cursorView, params);
-                        return true;
-                }
-                return false;
-            }
-        });
-
-        cursorView = dot;
-        windowManager.addView(cursorView, params);
-    }
-
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        if (cursorView != null && windowManager != null) {
-            windowManager.removeView(cursorView);
-        }
-    }
-
-    @Override
-    public IBinder onBind(Intent intent) {
-        return null;
-    }
+WindowManager wm;View floatBtn;int opacity=50,size=25,sens=10;boolean random=false,showFps=false,showTouch=false;
+public void onCreate(){super.onCreate();wm=(WindowManager)getSystemService(WINDOW_SERVICE);floatBtn=buildFloatBtn();WindowManager.LayoutParams lp=new WindowManager.LayoutParams(120,120,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,PixelFormat.TRANSLUCENT);lp.gravity=Gravity.TOP|Gravity.START;lp.x=20;lp.y=300;
+floatBtn.setOnTouchListener(new View.OnTouchListener(){int ix,iy;float tx,ty;boolean moved;long t0;
+public boolean onTouch(View v,MotionEvent e){switch(e.getAction()){case MotionEvent.ACTION_DOWN:ix=lp.x;iy=lp.y;tx=e.getRawX();ty=e.getRawY();moved=false;t0=System.currentTimeMillis();return true;case MotionEvent.ACTION_MOVE:lp.x=ix+(int)(e.getRawX()-tx);lp.y=iy+(int)(e.getRawY()-ty);if(Math.abs(lp.x-ix)>10||Math.abs(lp.y-iy)>10)moved=true;wm.updateViewLayout(floatBtn,lp);return true;case MotionEvent.ACTION_UP:if(!moved&&System.currentTimeMillis()-t0<300)openMenu();return true;}return false;}});
+wm.addView(floatBtn,lp);}
+View buildFloatBtn(){TextView tv=new TextView(this);tv.setText("⚙");tv.setTextColor(Color.WHITE);tv.setTextSize(22);tv.setGravity(Gravity.CENTER);GradientDrawable bg=new GradientDrawable();bg.setShape(GradientDrawable.OVAL);bg.setColor(Color.argb(opacity*255/100,25,118,210));bg.setStroke(2,Color.WHITE);tv.setBackground(bg);return tv;}
+void openMenu(){LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(30,30,30,30);box.setBackgroundColor(0xCC222222);
+String[] mains={"Tap","Xoay tự do","Tự động Tap","Joystick","Thả tap","Macro","FPS Look"};
+for(String s:mains){TextView b=pillBtn(s,0xFF37474F);b.setOnClickListener(v->toast("Chọn: "+s));box.addView(b,marg(0,4,0,4));}
+LinearLayout ctrl=row();TextView reset=pillBtn("Đặt lại",0xFF1976D2),cancel=pillBtn("Hủy",0xFFD32F2F),save=pillBtn("Lưu",0xFF388E3C);
+reset.setOnClickListener(v->toast("Đặt lại"));cancel.setOnClickListener(v->toast("Hủy"));save.setOnClickListener(v->{opacity=50;toast("Đã lưu");});ctrl.addView(reset,wp());ctrl.addView(cancel,wp());ctrl.addView(save,wp());box.addView(ctrl);
+TextView t1=label("Độ mờ lớp phủ");TextView t2=label("Kích thước lớp phủ");TextView t3=label("Độ nhạy chuột");
+box.addView(t1);box.addView(numRow(50));box.addView(t2);box.addView(numRow(25));box.addView(t3);box.addView(numRow(10));
+box.addView(switchRow("CHẾ ĐỘ RANDOM",false));box.addView(switchRow("HIỆN FPS",false));box.addView(switchRow("HIỂN THỊ VỊ TRÍ CHẠM",false));
+showDialog(box);}
+void showDialog(View v){new AlertDialog.Builder(this,android.R.style.Theme_DeviceDefault_Dialog_NoActionBar).setView(v).show();}
+TextView pillBtn(String t,int c){TextView tv=new TextView(this);tv.setText(t);tv.setTextColor(Color.WHITE);tv.setGravity(Gravity.CENTER);tv.setPadding(24,18,24,18);GradientDrawable d=new GradientDrawable();d.setCornerRadius(18);d.setColor(c);tv.setBackground(d);return tv;}
+LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.HORIZONTAL);return l;}
+LinearLayout.LayoutParams wp(){LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(0,-2,1);l.setMargins(6,6,6,6);return l;}
+LinearLayout.LayoutParams marg(int a,int b,int c,int d){LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(-1,-2);l.setMargins(a,b,c,d);return l;}
+TextView label(String s){TextView tv=new TextView(this);tv.setText(s);tv.setTextColor(Color.WHITE);tv.setTextSize(14);tv.setPadding(0,12,0,4);return tv;}
+View numRow(int val){LinearLayout r=row();EditText ed=new EditText(this);ed.setText(String.valueOf(val));ed.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);ed.setTextColor(Color.WHITE);r.addView(ed,wp());return r;}
+LinearLayout switchRow(String s,boolean c){LinearLayout r=row();TextView t=label(s);r.addView(t,new LinearLayout.LayoutParams(0,-2,1));Switch sw=new Switch(this);sw.setChecked(c);r.addView(sw);return r;}
+void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
+public IBinder onBind(Intent i){return null;}
+public void onDestroy(){super.onDestroy();if(wm!=null&&floatBtn!=null)wm.removeView(floatBtn);}
 }
