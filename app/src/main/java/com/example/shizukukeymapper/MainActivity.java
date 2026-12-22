@@ -48,4 +48,5 @@ TextView pill(String s,int bg){TextView t=tv(s,12,Color.WHITE,true);t.setGravity
 GradientDrawable shape(int c,int r,int st){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(r);if(st!=0)d.setStroke(2,st);return d;}
 LinearLayout.LayoutParams w1(){return new LinearLayout.LayoutParams(0,-2,1);}LinearLayout.LayoutParams wp(){LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(0,-2,1);l.setMargins(6,6,6,6);return l;}LinearLayout.LayoutParams lp(int w,int h){LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(w,h);l.setMargins(0,0,16,0);return l;}
 protected void onResume(){super.onResume();refresh();}protected void onDestroy(){Shizuku.removeRequestPermissionResultListener(pl);super.onDestroy();}
+public static void injectTap(float x,float y){if(shizukuService!=null){try{shizukuService.injectTouch(2,x,y);}catch(Exception e){e.printStackTrace();}}}
 }
