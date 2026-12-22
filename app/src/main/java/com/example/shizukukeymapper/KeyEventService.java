@@ -13,14 +13,17 @@ public class KeyEventService extends AccessibilityService {
         instance = this;
     }
 
+    // Sửa lại chữ ký phương thức: protected boolean, không phải public void
     @Override
-    public void onKeyEvent(KeyEvent event) {
+    protected boolean onKeyEvent(KeyEvent event) {
         int keyCode = event.getKeyCode();
         int action = event.getAction();
 
         if (keyCode == KeyEvent.KEYCODE_W && action == KeyEvent.ACTION_DOWN) {
             MainActivity.injectTap(500f, 800f);
+            return true; // Trả về true để "tiêu thụ" sự kiện phím
         }
+        return super.onKeyEvent(event); // Trả về false cho các phím khác
     }
 
     @Override

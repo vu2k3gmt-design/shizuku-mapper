@@ -7,7 +7,12 @@ import java.io.IOException;
 public class ShizukuInjectService extends IRemoteService.Stub {
     private final Context context;
 
-    // Constructor bắt buộc cho Shizuku UserService
+    // Constructor mặc định (bắt buộc phải có)
+    public ShizukuInjectService() {
+        this.context = null;
+    }
+
+    // Constructor nhận Context (dùng cho Shizuku v13+)
     public ShizukuInjectService(Context context) {
         this.context = context;
     }
