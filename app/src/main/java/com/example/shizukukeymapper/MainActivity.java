@@ -2,7 +2,7 @@ package com.example.shizukukeymapper;
 import android.Manifest;import android.app.Activity;import android.content.*;import android.content.pm.PackageManager;import android.graphics.*;import android.graphics.drawable.GradientDrawable;import android.net.Uri;import android.os.*;import android.provider.Settings;import android.view.*;import android.widget.*;import rikka.shizuku.Shizuku;
 public class MainActivity extends Activity {
 static IRemoteService shizukuService; TextView pillOverlay,pillNotif,pillPin,pillShizuku,tabGame,tabConfig,tabDisplay,tabSettings; FrameLayout content; int cursorSize=70;
-ServiceConnection conn=new ServiceConnection(){public void onServiceConnected(ComponentName n,IBinder b){shizukuService=IRemoteService.Stub.asInterface(b);ui(()->{toast("Shizuku: ĐÃ KẾT NỐI");refresh();});}public void onServiceDisconnected(ComponentName n){shizukuService=null;ui(this::refresh);}};
+ServiceConnection conn=new ServiceConnection(){public void onServiceConnected(ComponentName n,IBinder b){shizukuService=IRemoteService.Stub.asInterface(b);ui(()->{toast("Shizuku: ĐÃ KẾT NỐI");refresh();});}public void onServiceDisconnected(ComponentName n){shizukuService=null;ui(()->refresh());}};
 Shizuku.OnRequestPermissionResultListener pl=(c,r)->{if(r==PackageManager.PERMISSION_GRANTED)bind();refresh();};
 protected void onCreate(Bundle b){super.onCreate(b);Shizuku.addRequestPermissionResultListener(pl);
 LinearLayout root=col();root.setBackgroundColor(0xFFF5F5F7);root.setPadding(28,36,28,0);
