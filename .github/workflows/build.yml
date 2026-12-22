@@ -9,11 +9,12 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v3
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.2  # <-- THÊM DÒNG NÀY
+          gradle-version: 8.2
+          cache-disabled: true  # <-- THÊM DÒNG NÀY ĐỂ TẮT CACHE
       - name: Build APK
-        run: gradle assembleDebug
+        run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: shizuku-mapper-apk
