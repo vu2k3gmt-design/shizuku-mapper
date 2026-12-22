@@ -1,20 +1,54 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Thêm quyền Shizuku -->
+    <!-- Quyền Shizuku API -->
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
-    <application ...>
+    <!-- Quyền hệ thống bắt buộc cho ShizukuProvider (cần tools:ignore để tránh cảnh báo ProtectedPermissions) -->
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS_FULL"
+        tools:ignore="ProtectedPermissions" />
 
-        <!-- ... các activity và service khác ... -->
+    <application
+        android:label="Shizuku Mapper"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
-        <!-- Thêm ShizukuProvider -->
+        <!-- Hỗ trợ Shizuku V3 API (dùng tools:replace để tránh xung đột) -->
+        <meta-data
+            android:name="moe.shizuku.client.V3_SUPPORT"
+            android:value="true"
+            tools:replace="android:value" />
+
+        <!-- Activity chính -->
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Service bắt sự kiện bàn phím -->
+        <service
+            android:name=".KeyEventService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!-- ShizukuProvider: Bắt buộc phải có để Shizuku nhận diện ứng dụng -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
             android:enabled="true"
             android:exported="true"
             android:multiprocess="false"
-            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
+            tools:node="merge" />
 
     </application>
 </manifest>
