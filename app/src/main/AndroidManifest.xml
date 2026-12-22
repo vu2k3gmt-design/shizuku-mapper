@@ -2,24 +2,22 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Quyền Shizuku API -->
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
-
-    <!-- Quyền hệ thống bắt buộc cho ShizukuProvider (cần tools:ignore để tránh cảnh báo ProtectedPermissions) -->
     <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS_FULL"
         tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <application
-        android:label="Shizuku Mapper"
+        android:label="Shizuku Engine"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
-        <!-- Hỗ trợ Shizuku V3 API (dùng tools:replace để tránh xung đột) -->
         <meta-data
             android:name="moe.shizuku.client.V3_SUPPORT"
             android:value="true"
             tools:replace="android:value" />
 
-        <!-- Activity chính -->
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -27,7 +25,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Service bắt sự kiện bàn phím -->
         <service
             android:name=".KeyEventService"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
@@ -40,7 +37,10 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
 
-        <!-- ShizukuProvider: Bắt buộc phải có để Shizuku nhận diện ứng dụng -->
+        <service
+            android:name=".OverlayService"
+            android:exported="false" />
+
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
@@ -49,6 +49,5 @@
             android:multiprocess="false"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
             tools:node="merge" />
-
     </application>
 </manifest>
