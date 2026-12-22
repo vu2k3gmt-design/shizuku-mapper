@@ -8,8 +8,12 @@ lp.gravity=Gravity.TOP|Gravity.START;lp.x=20;lp.y=300;
 floatBtn.setOnTouchListener(new View.OnTouchListener(){int ix,iy;float tx,ty;boolean moved;long t0;
 public boolean onTouch(View v,MotionEvent e){switch(e.getAction()){
 case MotionEvent.ACTION_DOWN:ix=lp.x;iy=lp.y;tx=e.getRawX();ty=e.getRawY();moved=false;t0=System.currentTimeMillis();return true;
-case MotionEvent.ACTION_MOVE:lp.x=ix+(int)(e.getRawX()-tx);lp.y=iy+(int)(e.getRawY()-ty);if(Math.abs(lp.x-ix)>10||Math.abs(lp.y-iy)>10)moved=true;wm.updateViewLayout(floatBtn,lp);return true;
-case MotionEvent.ACTION_UP:if(!moved&&System.currentTimeMillis()-t0<300)openMenu();return true;}return false;}});
+case MotionEvent.ACTION_MOVE:lp.x=ix+(int)(e.getRawX()-tx);lp.y=iy+(int)(e.getRawY()-ty);
+if(Math.abs(lp.x-ix)>25||Math.abs(lp.y-iy)>25)moved=true; // Tăng ngưỡng kéo lên 25px
+wm.updateViewLayout(floatBtn,lp);return true;
+case MotionEvent.ACTION_UP:
+if(!moved&&System.currentTimeMillis()-t0<400){v.performClick();openMenu();} // Mở menu trực tiếp
+return true;}return false;}});
 wm.addView(floatBtn,lp);}
 View buildFloatBtn(){TextView tv=new TextView(this);tv.setText("⚙");tv.setTextColor(Color.WHITE);tv.setTextSize(22);tv.setGravity(Gravity.CENTER);
 GradientDrawable bg=new GradientDrawable();bg.setShape(GradientDrawable.OVAL);bg.setColor(Color.argb(opacity*255/100,25,118,210));bg.setStroke(2,Color.WHITE);tv.setBackground(bg);return tv;}
@@ -34,7 +38,7 @@ lp.gravity=Gravity.TOP|Gravity.START;lp.x=400;lp.y=500;
 node.setOnTouchListener(new View.OnTouchListener(){int ix,iy;float tx,ty;boolean moved;long t0;
 public boolean onTouch(View v,MotionEvent e){switch(e.getAction()){
 case MotionEvent.ACTION_DOWN:ix=lp.x;iy=lp.y;tx=e.getRawX();ty=e.getRawY();moved=false;t0=System.currentTimeMillis();return true;
-case MotionEvent.ACTION_MOVE:lp.x=ix+(int)(e.getRawX()-tx);lp.y=iy+(int)(e.getRawY()-ty);if(Math.abs(lp.x-ix)>10||Math.abs(lp.y-iy)>10)moved=true;wm.updateViewLayout(node,lp);return true;
+case MotionEvent.ACTION_MOVE:lp.x=ix+(int)(e.getRawX()-tx);lp.y=iy+(int)(e.getRawY()-ty);if(Math.abs(lp.x-ix)>25||Math.abs(lp.y-iy)>25)moved=true;wm.updateViewLayout(node,lp);return true;
 case MotionEvent.ACTION_UP:if(!moved&&System.currentTimeMillis()-t0<300){MainActivity.injectTap(lp.x+70,lp.y+70);}return true;}return false;}});
 wm.addView(node,lp);toast("Đã tạo nút "+type);}
 void showDialog(View v){new AlertDialog.Builder(this,android.R.style.Theme_DeviceDefault_Dialog_NoActionBar).setView(v).show();}
