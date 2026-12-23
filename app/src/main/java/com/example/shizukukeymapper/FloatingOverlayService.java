@@ -1,7 +1,7 @@
 package com.example.shizukukeymapper;
 import android.app.*;import android.content.*;import android.graphics.*;import android.graphics.drawable.GradientDrawable;import android.os.*;import android.view.*;import android.widget.*;
 public class FloatingOverlayService extends Service {
-WindowManager wm;View floatBtn;LinearLayout expMenu;boolean expanded=false;
+WindowManager wm;View floatBtn;LinearLayout expMenu;boolean expanded=false;AlertDialog dlg;
 int opacity=50,overlaySize=25,sens=10,lineThick=3,lineLen=10,outline=20,lineGap=5;boolean random=false,showFps=false,showTouch=false;String currentMode="Tap";
 public void onCreate(){super.onCreate();startForeground(1,makeNotif());wm=(WindowManager)getSystemService(WINDOW_SERVICE);
 floatBtn=buildFloatBtn();WindowManager.LayoutParams lp=new WindowManager.LayoutParams(120,120,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,PixelFormat.TRANSLUCENT);
@@ -36,9 +36,9 @@ LinearLayout hRow=row();hRow.addView(tv("Ẩn lớp phủ",Color.WHITE),w1());hR
 box.addView(switchRow("CHẾ ĐỘ RANDOM",random));box.addView(switchRow("HIỆN FPS",showFps));box.addView(switchRow("HIỂN THỊ VỊ TRÍ CHẠM",showTouch));
 TextView save=pill("Lưu",0xFF388E3C);save.setOnClickListener(v->{toast("Đã lưu cài đặt lớp phủ");dismiss();});box.addView(save);showBox(box);}
 void showDrawSettings(){LinearLayout box=col(0xCC333333);
-LinearLayout r1=row();r1.addView(tv("Dot",Color.WHITE));Switch s1=new Switch(this);r1.addView(s1);r1.addView(tv("Line",Color.WHITE));Switch s2=new Switch(this);r1.addView(s2);r1.addView(tv("Outline",Color.WHITE));Switch s3=new Switch(this);r1.addView(s3);box.addView(r1);
+LinearLayout r1=row();r1.addView(tv("Dot",Color.WHITE));r1.addView(new Switch(this));r1.addView(tv("Line",Color.WHITE));r1.addView(new Switch(this));r1.addView(tv("Outline",Color.WHITE));r1.addView(new Switch(this));box.addView(r1);
 box.addView(numSetting("Độ dày",lineThick));box.addView(numSetting("Độ dài line",lineLen));box.addView(numSetting("Cỡ Outline",outline));box.addView(numSetting("Cách Line",lineGap));
-LinearLayout cRow=row();cRow.addView(tv("Vị trí tùy chỉnh",Color.WHITE),w1());Switch sc=new Switch(this);cRow.addView(sc);box.addView(cRow);
+LinearLayout cRow=row();cRow.addView(tv("Vị trí tùy chỉnh",Color.WHITE),w1());cRow.addView(new Switch(this));box.addView(cRow);
 LinearLayout br=row();TextView color=pill("■",0xFFFF0000),save=pill("Lưu",0xFF388E3C);save.setOnClickListener(v->{toast("Đã lưu kiểu vẽ");dismiss();});br.addView(color,wp());br.addView(save,wp());box.addView(br);showBox(box);}
 void addNode(String type){TextView node=new TextView(this);node.setText(type.startsWith("Tap")?"T":type.equals("Joystick")?"J":"●");node.setTextColor(Color.WHITE);node.setTextSize(16);node.setGravity(Gravity.CENTER);
 GradientDrawable bg=new GradientDrawable();bg.setShape(GradientDrawable.OVAL);bg.setColor(0xAAE91E63);bg.setStroke(2,Color.WHITE);node.setBackground(bg);
@@ -50,18 +50,18 @@ case MotionEvent.ACTION_DOWN:ix=lp.x;iy=lp.y;tx=e.getRawX();ty=e.getRawY();moved
 case MotionEvent.ACTION_MOVE:lp.x=ix+(int)(e.getRawX()-tx);lp.y=iy+(int)(e.getRawY()-ty);if(Math.abs(lp.x-ix)>25||Math.abs(lp.y-iy)>25)moved=true;wm.updateViewLayout(node,lp);return true;
 case MotionEvent.ACTION_UP:if(!moved&&System.currentTimeMillis()-t0<300)MainActivity.injectTap(lp.x+70,lp.y+70);return true;}return false;}});
 wm.addView(node,lp);toast("Đã tạo: "+type);}
-void showBox(View v){new AlertDialog.Builder(this,android.R.style.Theme_DeviceDefault_Dialog_NoActionBar).setView(v).show();}
-void dismiss(){}
+void showBox(View v){dismiss();AlertDialog.Builder b=new AlertDialog.Builder(this,android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);b.setView(v);dlg=b.create();dlg.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);dlg.show();}
+void dismiss(){if(dlg!=null&&dlg.isShowing()){dlg.dismiss();dlg=null;}}
 TextView pill(String t,int c){TextView tv=new TextView(this);tv.setText(t);tv.setTextColor(Color.WHITE);tv.setGravity(Gravity.CENTER);tv.setPadding(22,16,22,16);GradientDrawable d=new GradientDrawable();d.setCornerRadius(16);d.setColor(c);tv.setBackground(d);return tv;}
 LinearLayout col(int bg){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(28,28,28,28);l.setBackgroundColor(bg);return l;}
 LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.HORIZONTAL);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
 LinearLayout.LayoutParams wp(){LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(0,-2,1);l.setMargins(5,5,5,5);return l;}
 LinearLayout.LayoutParams w1(){return new LinearLayout.LayoutParams(0,-2,1);}
 TextView tv(String s,int c){TextView t=new TextView(this);t.setText(s);t.setTextColor(c);t.setTextSize(14);return t;}
-EditText et(String s,int w){EditText e=new EditText(this);e.setText(s);e.setTextColor(Color.WHITE);e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);e.setLayoutParams(new LinearLayout.LayoutParams(w,-2));return e;}
-View numSetting(String name,int val){LinearLayout r=row();r.addView(tv(name,Color.WHITE),w1());EditText e=et(String.valueOf(val),120);r.addView(e);return r;}
+EditText et(String s,int w){EditText e=new EditText(this);e.setText(s);e.setTextColor(Color.WHITE);e.setLayoutParams(new LinearLayout.LayoutParams(w,-2));return e;}
+View numSetting(String name,int val){LinearLayout r=row();r.addView(tv(name,Color.WHITE),w1());r.addView(et(String.valueOf(val),120));return r;}
 LinearLayout switchRow(String s,boolean c){LinearLayout r=row();r.addView(tv(s,Color.WHITE),w1());Switch sw=new Switch(this);sw.setChecked(c);r.addView(sw);return r;}
 void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
 public IBinder onBind(Intent i){return null;}
-public void onDestroy(){super.onDestroy();removeExp();if(wm!=null&&floatBtn!=null)wm.removeView(floatBtn);}
+public void onDestroy(){super.onDestroy();dismiss();removeExp();if(wm!=null&&floatBtn!=null)wm.removeView(floatBtn);}
 }
